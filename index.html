@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="CW Downtime Codes">
+<meta name="theme-color" content="#1a3a6e">
+<link rel="manifest" href="manifest.json">
+<title>CW Downtime Codes</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0f0f0;color:#1a1a1a;-webkit-tap-highlight-color:transparent}
+header{background:#1a3a6e;color:white;padding:12px 16px 10px;position:sticky;top:0;z-index:100;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+header h1{font-size:17px;font-weight:700}
+header p{font-size:10px;opacity:.75;margin-top:2px}
+.search-wrap{padding:8px 12px;background:white;border-bottom:1px solid #ddd;position:sticky;top:52px;z-index:99}
+.search-wrap input{width:100%;padding:8px 12px;border:1.5px solid #ddd;border-radius:8px;font-size:15px;outline:none;background:#f9f9f9}
+.search-wrap input:focus{border-color:#1a3a6e;background:white}
+.legend{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:7px 14px;background:#fafafa;border-bottom:1px solid #e0e0e0;font-size:11px;color:#555}
+.legend-item{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.section{margin-bottom:6px;background:white}
+.sec-hdr{padding:8px 14px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:white;display:flex;align-items:center;user-select:none}
+.sec-hdr .count{margin-left:auto;font-size:10px;opacity:.8;background:rgba(255,255,255,.2);padding:1px 8px;border-radius:10px;flex-shrink:0}
+.entry{display:flex;align-items:center;padding:10px 14px;border-bottom:1px solid #ececec;user-select:none}
+.entry:last-child{border-bottom:none}
+.entry-code{font-size:12px;font-weight:700;min-width:fit-content;width:auto;flex-shrink:0;text-align:center}
+.entry-desc{flex:1;font-size:14px;color:#222;padding:0 10px}
+.badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:9px;white-space:nowrap;flex-shrink:0}
+.no-results{text-align:center;padding:50px 20px;color:#aaa;font-size:14px}
+
+/* category colours */
+.c-orange{background:#d46b00}.c-blue{background:#1a6fcc}.c-green{background:#2e7d32}
+.c-purple{background:#6b3fa0}.c-teal{background:#007a6e}.c-navy{background:#1a3a6e}
+
+/* badge colours per category */
+.badge-orange{background:#fff3e0;color:#d46b00}
+.badge-blue  {background:#e3f2fd;color:#1565c0}
+.badge-green {background:#e8f5e9;color:#2e7d32}
+.badge-purple{background:#f3e5f5;color:#6a1b9a}
+.badge-teal  {background:#e0f2f1;color:#00695c}
+
+/* install banner */
+.install-banner{display:none;align-items:center;justify-content:space-between;padding:10px 14px;background:#1a3a6e;color:white;font-size:13px;gap:10px;flex-wrap:wrap}
+.install-banner.show{display:flex}
+.install-btn{background:white;color:#1a3a6e;border:none;padding:7px 16px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;-webkit-appearance:none}
+.install-dismiss{background:none;border:none;color:white;font-size:18px;cursor:pointer;padding:0 4px;opacity:0.7;flex-shrink:0;-webkit-appearance:none}
+
+/* iOS modal */
+.ios-modal{display:none;position:fixed;bottom:0;left:0;right:0;top:0;background:rgba(0,0,0,0.6);z-index:999;align-items:flex-end;justify-content:center}
+.ios-modal-box{background:white;border-radius:16px 16px 0 0;padding:20px 20px 36px;width:100%;max-width:500px}
+.ios-modal-title{font-size:16px;font-weight:700;color:#111;margin-bottom:4px}
+.ios-modal-sub{font-size:12px;color:#888;margin-bottom:16px}
+.ios-step{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f0f0f0}
+.ios-step:last-of-type{border-bottom:none}
+.ios-step-num{background:#1a3a6e;color:white;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.ios-step-text{font-size:14px;color:#333;line-height:1.4}
+.ios-step-text strong{color:#111}
+.ios-close-btn{width:100%;margin-top:16px;padding:12px;background:#1a3a6e;color:white;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <h1>&#128683; CW Downtime Codes</h1>
+  <p>Canada's Wonderland Operations</p>
+</header>
+<div class="search-wrap">
+  <input type="search" id="search" placeholder="Search code or description&hellip;" autocomplete="off">
+</div>
+<div class="legend">
+  <span class="legend-item"><span class="badge badge-orange">M</span> Mechanical</span>
+  <span class="legend-item"><span class="badge badge-blue">E</span> Electrical</span>
+  <span class="legend-item"><span class="badge badge-green">O</span> Operational</span>
+  <span class="legend-item"><span class="badge badge-purple">W</span> Weather</span>
+  <span class="legend-item"><span class="badge badge-teal">F</span> Facilities</span>
+</div>
+<div class="install-banner" id="installBanner">
+  <span id="installMsg">&#128442; Add to your home screen</span>
+  <button class="install-btn" id="installBtn">Install</button>
+  <button class="install-dismiss" id="installDismiss">&#x2715;</button>
+</div>
+<div id="app"></div>
+<div class="no-results" id="empty" style="display:none">No results found</div>
+
+<div class="ios-modal" id="iosModal">
+  <div class="ios-modal-box">
+    <div class="ios-modal-title">Add to Home Screen</div>
+    <div class="ios-modal-sub">Install CW Downtime Codes for quick access</div>
+    <div class="ios-step"><div class="ios-step-num">1</div><div class="ios-step-text">Tap the <strong>Share button</strong> &#9650; at the bottom of Safari</div></div>
+    <div class="ios-step"><div class="ios-step-num">2</div><div class="ios-step-text">Scroll down and tap <strong>"Add to Home Screen"</strong></div></div>
+    <div class="ios-step"><div class="ios-step-num">3</div><div class="ios-step-text">Tap <strong>"Add"</strong> in the top right corner</div></div>
+    <button class="ios-close-btn" id="iosModalClose">Got it</button>
+  </div>
+</div>
+
+<script>
+var SECTIONS = [{"label":"Mechanical","color":"c-orange","entries":[{"code":"M1","desc":"Restraint Problem - Mechanical"},{"code":"M2","desc":"Door Problem"},{"code":"M3","desc":"Seatbelt Problem"},{"code":"M4","desc":"Upholstery Problem"},{"code":"M5","desc":"Ride/Unit Low Air Pressure"},{"code":"M6","desc":"Ride/Unit Handle Problem"},{"code":"M7","desc":"Brake Service"},{"code":"M8","desc":"Tighten Hitch/Belts"},{"code":"M9","desc":"Track Repair"},{"code":"M10","desc":"Chain Dog Problem"},{"code":"M11","desc":"Catchwagon Problem"},{"code":"M12","desc":"Replace Road Wheel"},{"code":"M13","desc":"Replace Guide Wheel"},{"code":"M14","desc":"Replace Up-Stop Wheel"},{"code":"M15","desc":"Conveyor Problem"},{"code":"M16","desc":"Clutch Problem"},{"code":"M17","desc":"Gearbox Problem"},{"code":"M18","desc":"Hydraulic Problem"},{"code":"M19","desc":"Seal Problem - Oil Leakage"},{"code":"M20","desc":"Anti-rollback"},{"code":"M21","desc":"Low Charge Pressure"},{"code":"M22","desc":"Air Compressor Problem"},{"code":"M23","desc":"Boat Stuck on Lift or Elsewhere"},{"code":"M24","desc":"Water Leakage"},{"code":"M25","desc":"Drive Tire Problem"},{"code":"M26","desc":"Contact Fin Problem"},{"code":"M27","desc":"Drive/Lift Chain Problem"},{"code":"M28","desc":"Valve Actuator Problem"},{"code":"M29","desc":"Stall Unit - Mechanical"},{"code":"M30","desc":"Water Level Problem"},{"code":"M31","desc":"Late P.M. - Mechanical"},{"code":"M32","desc":"Steering Problem"},{"code":"M33","desc":"Loose or Broken Bolt"},{"code":"M34","desc":"Wheel Inspection"},{"code":"M35","desc":"Wheel Carrier Boggie"},{"code":"M36","desc":"Grease/Lubricate"},{"code":"M37","desc":"Planned P.M. Shutdown"},{"code":"M38","desc":"Bearing Failure"},{"code":"M39","desc":"Weld Repair"},{"code":"M40","desc":"Cover/Cowling"},{"code":"M41","desc":"Cable Problem"},{"code":"M42","desc":"Gate Problem - Air/Railing"},{"code":"M43","desc":"Broken Spring"},{"code":"M44","desc":"Add or Remove Train/Unit"},{"code":"M45","desc":"Winch Problem (Mis-spool)"},{"code":"M46","desc":"Bumper"},{"code":"M47","desc":"Structural Problem"},{"code":"M48","desc":"Mechanical Inspection"},{"code":"M49","desc":"Accumulator"},{"code":"M50","desc":"Brake System"},{"code":"M51","desc":"Catwalk/Walkway"},{"code":"M52","desc":"Cylinder"},{"code":"M53","desc":"Handrail"},{"code":"M54","desc":"Lift"},{"code":"M55","desc":"Oiler System"},{"code":"M56","desc":"Pedal"},{"code":"M57","desc":"Pipe/Hose"},{"code":"M58","desc":"Pneumatic System"},{"code":"M59","desc":"Pump System/Pump"},{"code":"M60","desc":"Roller"},{"code":"M61","desc":"Tensioner"},{"code":"M62","desc":"Unit/Body"},{"code":"M63","desc":"Overtravel/Overspeed"},{"code":"M64","desc":"Carpentry - Rides"},{"code":"M65","desc":"Seal - Air"},{"code":"M66","desc":"Re-engineering"},{"code":"M67","desc":"Slipper/Slider Service"},{"code":"M68","desc":"Walk In - Inspection"},{"code":"M69","desc":"Gas Leak"},{"code":"M98","desc":"Awaiting Maintenance Review"},{"code":"M99","desc":"No Problem Detected - Mechanical"}]},{"label":"Electrical","color":"c-blue","entries":[{"code":"E1","desc":"Photo-eye Problem"},{"code":"E2","desc":"Sensor Problem"},{"code":"E3","desc":"Switch Problem"},{"code":"E4","desc":"Motor Problem"},{"code":"E5","desc":"Brush Gear Problem"},{"code":"E6","desc":"Bus Bar Problem"},{"code":"E7","desc":"Fuse/Circuit Problem"},{"code":"E8","desc":"Solenoid Problem"},{"code":"E9","desc":"PLC Problem"},{"code":"E10","desc":"Stall Unit - Electrical"},{"code":"E11","desc":"Late P.M. - Electrical"},{"code":"E12","desc":"Overload Tripped"},{"code":"E13","desc":"Timer Problem"},{"code":"E14","desc":"Restraint Problem - Electrical"},{"code":"E15","desc":"Lighting Problem"},{"code":"E16","desc":"Power Flicker"},{"code":"E17","desc":"Planned P.M. Shutdown"},{"code":"E18","desc":"Relay Problem"},{"code":"E19","desc":"Reset Required"},{"code":"E20","desc":"Transducer Problem"},{"code":"E21","desc":"Pedal Check - Electrical"},{"code":"E22","desc":"Add or Remove Train/Unit"},{"code":"E23","desc":"Wire Problem"},{"code":"E24","desc":"Encoder Problem"},{"code":"E25","desc":"Tachometer Problem"},{"code":"E26","desc":"Drive Problem"},{"code":"E27","desc":"Air System/Compressor"},{"code":"E28","desc":"Block System"},{"code":"E29","desc":"Brake System"},{"code":"E30","desc":"Circuit Board"},{"code":"E31","desc":"Contact Board"},{"code":"E32","desc":"Hydraulic System"},{"code":"E33","desc":"Oiler System"},{"code":"E34","desc":"Pneumatic System"},{"code":"E35","desc":"Pump System"},{"code":"E36","desc":"Release System"},{"code":"E37","desc":"Gate"},{"code":"E38","desc":"Warning System"},{"code":"E39","desc":"Over/Under Speed"},{"code":"E40","desc":"Over Temperature"},{"code":"E41","desc":"Over Travel"},{"code":"E42","desc":"Ground Fault"},{"code":"E98","desc":"Electrical Inspection"},{"code":"E99","desc":"No Problem Detected - Electrical"}]},{"label":"Operational","color":"c-green","entries":[{"code":"O0","desc":"Operational - Unknown"},{"code":"O1","desc":"Crew Shortage"},{"code":"O2","desc":"Lost Article"},{"code":"O3","desc":"Guest in Restricted Area"},{"code":"O4","desc":"Guest Problem - Behaviour"},{"code":"O5","desc":"Add or Remove Train/Unit"},{"code":"O6","desc":"Training Associates"},{"code":"O7","desc":"Late Daily Opening Check"},{"code":"O9","desc":"Ride E-Stop Engaged/Station Stop Engaged"},{"code":"O10","desc":"Ride Not in Final Position"},{"code":"O12","desc":"Extinguisher Problem"},{"code":"O13","desc":"Animal or Object Interference"},{"code":"O14","desc":"Injury - Ride Related"},{"code":"O15","desc":"Height/Weight Restriction Problem"},{"code":"O16","desc":"Fireworks"},{"code":"O17","desc":"Guest Illness"},{"code":"O18","desc":"Associate Illness"},{"code":"O19","desc":"Too Dark to Operate"},{"code":"O20","desc":"Operator Error"},{"code":"O21","desc":"Fire"},{"code":"O22","desc":"Planned Shutdown"},{"code":"O23","desc":"Injury - Not Ride Related"},{"code":"O24","desc":"Raft Not Placed on Conveyor Properly"},{"code":"O25","desc":"Ride Not Cycled Properly"},{"code":"O29","desc":"Boat in Reservoir"},{"code":"O31","desc":"Entertainment/Park Event"},{"code":"O33","desc":"Slide Obstruction"},{"code":"O34","desc":"Provincial Inspection"},{"code":"O35","desc":"No Merch/Games Associate to Sell"},{"code":"O36","desc":"Accidental Fecal Release"},{"code":"O37","desc":"Waterpark Rescue"},{"code":"O38","desc":"Documentation Issue"},{"code":"O39","desc":"Guest Stopped Mid Cycle"},{"code":"O40","desc":"Low Attendance/Ridership"},{"code":"O41","desc":"Bodily Fluid (Not Injury Related)"},{"code":"O99","desc":"No Problem Detected - Operational"}]},{"label":"Weather","color":"c-purple","entries":[{"code":"W0","desc":"Weather - Unknown"},{"code":"W1","desc":"Rain"},{"code":"W2","desc":"Lightning"},{"code":"W3","desc":"Too Wet to Operate"},{"code":"W4","desc":"Too Hot/Cold to Operate"},{"code":"W5","desc":"Add or Remove Train/Unit (Due to Weather)"},{"code":"W6","desc":"Fog"},{"code":"W7","desc":"High Wind"},{"code":"W8","desc":"Closed Early Due to Weather"},{"code":"W9","desc":"Flooding"},{"code":"W10","desc":"Snow"},{"code":"Q1","desc":"Earthquake"}]},{"label":"Facilities","color":"c-teal","entries":[{"code":"F1","desc":"Fiberglass Problem/Repair"},{"code":"F2","desc":"Fouled Water"},{"code":"F3","desc":"Water Quality"},{"code":"F4","desc":"Water Flow Problem"},{"code":"F5","desc":"Pump Failure"},{"code":"F6","desc":"Heating System Failure"},{"code":"F7","desc":"Water Level Adjustment"},{"code":"F8","desc":"Late P.M. - Fiberglass"},{"code":"F9","desc":"Late P.M. - Plumbing"},{"code":"F10","desc":"Late P.M. - Landscape"},{"code":"F11","desc":"Structure Problem"},{"code":"F12","desc":"Speaker/Amp Problem"},{"code":"F13","desc":"Projector Issue"},{"code":"F14","desc":"Fire/Door Alarm"},{"code":"F15","desc":"Planned Shutdown"},{"code":"F16","desc":"Area Lighting Problem"},{"code":"F17","desc":"Park Power Failure"},{"code":"F18","desc":"Upholstery Problem"},{"code":"F19","desc":"Power Flicker"},{"code":"F20","desc":"Carpentry"},{"code":"F21","desc":"Fencing"},{"code":"F22","desc":"Bearing"},{"code":"F23","desc":"Belt"},{"code":"F24","desc":"Breaker"},{"code":"F25","desc":"Building"},{"code":"F26","desc":"Cable"},{"code":"F27","desc":"Catwalk/Walkway"},{"code":"F28","desc":"Ceiling"},{"code":"F29","desc":"Circuit/Circuit Breaker"},{"code":"F30","desc":"Cooling System/Cooler"},{"code":"F31","desc":"Door"},{"code":"F32","desc":"Energy Management"},{"code":"F33","desc":"Floor"},{"code":"F36","desc":"Fuse"},{"code":"F38","desc":"Gate"},{"code":"F39","desc":"Handrail"},{"code":"F40","desc":"Overload"},{"code":"F41","desc":"Pipe/Hose"},{"code":"F42","desc":"Pool/River"},{"code":"F43","desc":"Plumbing"},{"code":"F44","desc":"Relay"},{"code":"F46","desc":"Ride"},{"code":"F48","desc":"Sensor"},{"code":"F49","desc":"Sign"},{"code":"F51","desc":"Switch/Button"},{"code":"F52","desc":"Thermostat"},{"code":"F53","desc":"Timer"},{"code":"F55","desc":"Unit/Body"},{"code":"F57","desc":"Valve"},{"code":"F58","desc":"Ventilation"},{"code":"F59","desc":"Walls"},{"code":"F60","desc":"Water Cooler"},{"code":"F61","desc":"Water Heater"},{"code":"F62","desc":"Water System"},{"code":"F63","desc":"Landscape Issues"},{"code":"F64","desc":"Crew Shortage - Resale"},{"code":"F65","desc":"Late P.M. - Technical Services"},{"code":"F66","desc":"Phone/Communication"},{"code":"F67","desc":"Microphone"},{"code":"F68","desc":"Network Issue"},{"code":"F69","desc":"Blaster Issue"},{"code":"F70","desc":"Server Issue"},{"code":"F71","desc":"Battery Issue"},{"code":"F72","desc":"CCTV/Monitor Issue"},{"code":"F98","desc":"Facilities, Utilities, or Entertainment Inspection"},{"code":"F99","desc":"No Problem Detected - Facilities"}]}];
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function render(q){
+  var html='', any=false;
+  for(var i=0;i<SECTIONS.length;i++){
+    var sec=SECTIONS[i];
+    var badgeClass='badge-'+sec.color.replace('c-','');
+    var entries=sec.entries.filter(function(e){
+      if(!q) return true;
+      return e.code.toLowerCase().indexOf(q)>=0 || e.desc.toLowerCase().indexOf(q)>=0;
+    });
+    if(!entries.length) continue;
+    any=true;
+    html+='<div class="section"><div class="sec-hdr '+sec.color+'">'
+      +'<span>'+esc(sec.label)+'</span>'
+      +'<span class="count">'+entries.length+' codes</span>'
+      +'</div>';
+    for(var j=0;j<entries.length;j++){
+      var e=entries[j];
+      html+='<div class="entry">'
+        +'<span class="entry-code badge '+badgeClass+'">'+esc(e.code)+'</span>'
+        +'<span class="entry-desc">'+esc(e.desc)+'</span>'
+        +'</div>';
+    }
+    html+='</div>';
+  }
+  document.getElementById('app').innerHTML=html;
+  document.getElementById('empty').style.display=any?'none':'block';
+}
+
+document.getElementById('search').addEventListener('input',function(e){
+  render(e.target.value.trim().toLowerCase());
+});
+render('');
+
+// ── Install logic ────────────────────────────────────────────────────────────
+var deferredPrompt=null;
+var ua=navigator.userAgent||'';
+var isIOS=/iphone|ipad|ipod/i.test(ua);
+var isSafari=/safari/i.test(ua)&&!/chrome|crios|fxios/i.test(ua);
+var isAndroid=/android/i.test(ua);
+var isChrome=/chrome/i.test(ua)&&!/edg/i.test(ua);
+var isEdge=/edg/i.test(ua);
+var isSamsung=/samsungbrowser/i.test(ua);
+var supportsPrompt=isChrome||isEdge||isSamsung;
+var isStandalone=('standalone' in navigator&&navigator.standalone===true)||window.matchMedia('(display-mode: standalone)').matches;
+
+function showBanner(msg,btnText,btnAction){
+  var banner=document.getElementById('installBanner');
+  var msgEl=document.getElementById('installMsg');
+  var btn=document.getElementById('installBtn');
+  if(!banner||!msgEl||!btn) return;
+  msgEl.textContent=msg;
+  btn.textContent=btnText;
+  btn.onclick=btnAction;
+  banner.classList.add('show');
+}
+function hideBanner(){
+  var banner=document.getElementById('installBanner');
+  if(banner) banner.classList.remove('show');
+  deferredPrompt=null;
+}
+
+window.addEventListener('beforeinstallprompt',function(e){
+  e.preventDefault();
+  deferredPrompt=e;
+  showBanner('Add CW Downtime Codes to your home screen','Install',function(){
+    if(!deferredPrompt) return;
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function(){ hideBanner(); });
+  });
+});
+
+window.addEventListener('load',function(){
+  if(isStandalone) return;
+  if(isIOS&&isSafari){ setTimeout(function(){ document.getElementById('iosModal').style.display='flex'; },1500); return; }
+  if(isIOS&&!isSafari){ setTimeout(function(){ showBanner('Open this page in Safari to install','OK',function(){ hideBanner(); }); },1500); return; }
+  if(isAndroid&&!supportsPrompt){ setTimeout(function(){ showBanner('Open in Chrome to install this app','OK',function(){ hideBanner(); }); },1500); }
+
+  var mc=document.getElementById('iosModalClose');
+  if(mc) mc.addEventListener('click',function(){ document.getElementById('iosModal').style.display='none'; });
+});
+
+var dismissBtn=document.getElementById('installDismiss');
+if(dismissBtn) dismissBtn.addEventListener('click',hideBanner);
+window.addEventListener('appinstalled',function(){ hideBanner(); });
+
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
